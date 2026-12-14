@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Kunstschmiede Leitner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mobile-first multi-page site (hash views). Phone = app-like: sticky slim header + drawer, full-bleed photo heroes, swipe rails, fixed bottom action bar. Desktop ≥820px widens into grids. Forge-dark bands + granite-grey sections, sharp metal edges. */
+:root{
+  --bg:#edefee; --surface:#ffffff; --ink:#1b1f21; --muted:#5a6266; --line:#d3d8d8;
+  --accent:#a2622a; --accent-ink:#ffffff; --forge:#16191b; --on-forge:#eef0ef; --on-forge-muted:#aab1b4; --ember:#e0924a;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --gut:max(18px,env(safe-area-inset-left,0px)); --gutr:max(18px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111416; --surface:#181c1f; --ink:#e6e9e9; --muted:#9aa3a7; --line:#283035;
+  --accent:#d38d4e; --accent-ink:#15181a; --forge:#0a0c0d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111416; --surface:#181c1f; --ink:#e6e9e9; --muted:#9aa3a7; --line:#283035;
+  --accent:#d38d4e; --accent-ink:#15181a; --forge:#0a0c0d; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--forge)}
+.in{max-width:1120px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+h1,h2,h3{font-family:var(--display);line-height:1;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h2{font-size:2.4rem} h3{font-size:1.35rem}
+p{margin:0;max-width:62ch}
+img{display:block;max-width:100%}
+a{color:inherit}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;text-decoration:none;padding:0 22px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:3px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--on-forge);border-color:rgba(255,255,255,.45)}
+.btn.outline{background:transparent;color:var(--ink);border-color:var(--ink)}
+.more{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);text-decoration:none;min-height:44px}
+
+/* Views */
+[data-view]{display:none}
+[data-view].on{display:block;animation:fade .25s ease}
+@keyframes fade{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){[data-view].on{animation:none}}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--forge);color:var(--on-forge);border-bottom:1px solid #2a3033}
+.bar{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.logo{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo svg{width:26px;height:26px;color:var(--ember)}
+.menu-btn{width:46px;height:46px;display:grid;place-items:center;background:none;border:1px solid #3a4246;border-radius:3px;color:var(--on-forge);cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+.navlinks{display:none}
+#drawer{background:var(--forge);border-top:1px solid #2a3033}
+#drawer a{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid #2a3033;color:var(--on-forge)}
+#drawer a[aria-current="page"]{color:var(--ember)}
+.crumbs{font-family:var(--mono);font-size:.75rem;color:var(--muted);padding-block:14px 0}
+.crumbs a{text-decoration:none;color:var(--accent)}
+
+/* Hero */
+.hero{position:relative;color:var(--on-forge);background:var(--forge);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,13,.25) 0%,rgba(10,12,13,.55) 45%,rgba(10,12,13,.94) 100%)}
+#sparks{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero .in{position:relative;z-index:2;min-height:clamp(480px,80svh,740px);display:flex;flex-direction:column;justify-content:flex-end;padding-block:40px 34px}
+.hero.short .in{min-height:clamp(300px,46svh,420px)}
+.hero h1{font-size:clamp(3.6rem,17vw,8rem);font-weight:800}
+.hero.short h1{font-size:clamp(2.8rem,12vw,5.6rem)}
+.hero h1 span{color:var(--ember)}
+.hero .lead{color:var(--on-forge-muted);font-size:1.08rem;margin-top:14px}
+.hero .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero .actions .btn{flex:1 1 160px}
+.spec{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;padding-bottom:4px;scrollbar-width:none}
+.spec::-webkit-scrollbar{display:none}
+.spec div{flex:0 0 auto;scroll-snap-align:start;border:1px solid rgba(255,255,255,.22);padding:8px 12px;background:rgba(10,12,13,.5)}
+.spec dt{color:var(--on-forge-muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}
+.spec dd{margin:2px 0 0;color:var(--on-forge)}
+
+/* Sections */
+section{padding-block:56px}
+.head{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.head p{color:var(--muted)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:80%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-left:var(--gut);padding-right:var(--gutr);scroll-padding-left:var(--gut);padding-bottom:8px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start;min-width:0}
+.hint{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.85rem;margin-top:10px}
+
+.svc{background:var(--surface);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.svc svg{width:38px;height:38px;color:var(--accent)}
+.svc p{color:var(--muted);font-size:.96rem}
+.svc .mono{color:var(--accent);margin-top:auto;padding-top:6px}
+
+.job{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);text-decoration:none}
+.job img{aspect-ratio:4/3;width:100%;object-fit:cover}
+.job .txt{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.job .mono{color:var(--muted)}
+
+.steps{display:grid;gap:14px;list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.steps .n{font-family:var(--display);font-weight:800;font-size:2.2rem;color:var(--accent);line-height:1}
+.steps p{color:var(--muted);font-size:.96rem;margin-top:4px}
+
+.forgeband{background:var(--forge);color:var(--on-forge)}
+.forgeband p{color:var(--on-forge-muted)}
+.cta{display:grid;gap:16px}
+
+/* Services page */
+.svc-list{display:grid;gap:14px}
+.svc-row{background:var(--surface);border:1px solid var(--line);padding:20px;display:grid;gap:12px}
+.svc-row .top2{display:flex;gap:14px;align-items:center}
+.svc-row .top2 svg{flex:0 0 40px;height:40px;color:var(--accent)}
+.svc-row p{color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.kv div{background:var(--bg);padding:10px}
+.kv dt{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kv dd{margin:2px 0 0;font-weight:700}
+details{background:var(--surface);border:1px solid var(--line);padding:0 16px}
+details+details{margin-top:8px}
+summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--accent);font-size:1.2rem}
+details[open] summary::after{content:"–"}
+details p{padding-bottom:16px;color:var(--muted)}
+
+/* Projects page */
+.grid-proj{display:grid;gap:14px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:0 0 auto;min-height:42px;padding:0 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.job[hidden]{display:none}
+
+/* Project detail */
+.pd-photo{width:100%;aspect-ratio:4/3;object-fit:cover}
+.pd{display:grid;gap:22px;padding-block:24px 56px}
+.pd .story p+p{margin-top:12px}
+.pd .story p{color:var(--muted)}
+.spec-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.spec-table th,.spec-table td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec-table th{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;width:42%}
+.quote{border-left:3px solid var(--accent);padding:6px 0 6px 14px;font-size:1.08rem}
+.quote footer{color:var(--muted);font-size:.88rem;margin-top:6px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pager a{background:var(--surface);border:1px solid var(--line);padding:12px;text-decoration:none;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.pager a span{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.pager a b{font-family:var(--display);text-transform:uppercase;font-size:1.1rem}
+.pager a:last-child{text-align:right}
+
+/* About */
+.about{display:grid;gap:26px}
+.about .photo{position:relative}
+.about .photo img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.about .photo .cap{position:absolute;left:0;bottom:0;background:var(--accent);color:var(--accent-ink);padding:8px 12px}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0;border-left:2px solid var(--line);margin-left:6px}
+.timeline li{position:relative;padding:0 0 22px 22px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--accent)}
+.timeline b{font-family:var(--display);font-size:1.6rem;display:block;line-height:1}
+.timeline p{color:var(--muted)}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team div{background:var(--surface);border:1px solid var(--line);padding:14px}
+.team b{display:block;font-family:var(--display);text-transform:uppercase;font-size:1.15rem}
+.team span{color:var(--muted);font-size:.9rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#2a3033;border:1px solid #2a3033;margin-top:20px}
+.facts div{background:var(--forge);padding:12px}
+.facts dt{color:var(--on-forge-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono)}
+.facts dd{margin:4px 0 0;font-weight:700}
+
+/* Contact */
+.contact{display:grid;gap:26px}
+form{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);padding:18px}
+label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;min-height:48px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px;min-width:0;width:100%}
+textarea{min-height:120px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{flex-direction:row;font-weight:600}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#sent{color:var(--accent);font-weight:700}
+.addr{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px}
+.card .mono{color:var(--muted)}
+footer.site{background:var(--forge);color:var(--on-forge-muted);padding-block:24px;font-size:.86rem}
+footer.site .in{display:flex;flex-direction:column;gap:10px}
+footer.site nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.site a{text-decoration:none;color:var(--on-forge)}
+
+/* Phone action bar */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px var(--gutr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gut);background:var(--forge);border-top:1px solid #2a3033}
+.actionbar .btn{min-height:50px;font-size:1rem}
+
+@media (min-width:820px){
+  body{padding-bottom:0}
+  .actionbar,.menu-btn,#drawer{display:none!important}
+  .navlinks{display:flex;gap:26px;list-style:none;margin:0;padding:0;align-items:center}
+  .navlinks a{text-decoration:none;color:var(--on-forge-muted)} .navlinks a:hover,.navlinks a[aria-current="page"]{color:var(--on-forge)}
+  .navlinks a[aria-current="page"]{box-shadow:0 2px 0 var(--ember)}
+  .navlinks .btn{min-height:40px;font-size:.95rem;color:var(--accent-ink)}
+  h2{font-size:3.4rem}
+  section{padding-block:84px}
+  .head{flex-direction:row;justify-content:space-between;align-items:end}
+  .hero .in{padding-block:60px 56px}
+  .hero .actions .btn{flex:0 0 auto}
+  .rail{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible;max-width:1120px;margin:0 auto;gap:18px}
+  .hint{display:none}
+  .steps{grid-template-columns:repeat(4,1fr);gap:24px}
+  .steps li{grid-template-columns:1fr;border-bottom:0;border-top:3px solid var(--ink);padding-top:14px}
+  .cta{grid-template-columns:1fr auto;align-items:center}
+  .svc-list{grid-template-columns:1fr 1fr;gap:18px}
+  .grid-proj{grid-template-columns:repeat(3,1fr);gap:18px}
+  .pd{grid-template-columns:1.2fr .8fr;gap:48px;align-items:start}
+  .about{grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+  .team{grid-template-columns:repeat(4,1fr)}
+  .contact{grid-template-columns:1.2fr .8fr;gap:40px}
+  form{grid-template-columns:1fr 1fr;padding:26px} form .full{grid-column:1/-1}
+  footer.site .in{flex-direction:row;justify-content:space-between;align-items:center}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="in bar">
+    <a class="logo" href="#start" aria-label="Kunstschmiede Leitner, Startseite">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 22h18l4-4H8z" fill="currentColor" stroke="none"/><path d="M10 22v6M20 22v6M7 28h16"/><path d="M14 4l6 6-3 3-6-6z"/></svg>
+      Leitner
+    </a>
+    <ul class="navlinks">
+      <li><a href="#leistungen" data-nav="leistungen">Leistungen</a></li>
+      <li><a href="#projekte" data-nav="projekte">Projekte</a></li>
+      <li><a href="#ueber-uns" data-nav="ueber-uns">Über uns</a></li>
+      <li><a class="btn" href="#kontakt" data-nav="kontakt">Anfragen</a></li>
+    </ul>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-label="Menü öffnen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+  </div>
+  <nav id="drawer" hidden aria-label="Menü">
+    <div class="in">
+      <a href="#start" data-nav="start">Start <span aria-hidden="true">→</span></a><a href="#leistungen" data-nav="leistungen">Leistungen <span aria-hidden="true">→</span></a><a href="#projekte" data-nav="projekte">Projekte <span aria-hidden="true">→</span></a><a href="#ueber-uns" data-nav="ueber-uns">Über uns <span aria-hidden="true">→</span></a><a href="#kontakt" data-nav="kontakt">Kontakt <span aria-hidden="true">→</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ START ============ -->
+<main data-view="start" class="on">
+  <div class="hero">
+    <img src="img/smith-hero.jpg" alt="Schmied an der glühenden Esse, Funken fliegen" fetchpriority="high">
+    <canvas id="sparks" aria-hidden="true"></canvas>
+    <div class="in">
+      <p class="eyebrow">Kunstschmiede · Meisterbetrieb im Mühlviertel</p>
+      <h1>Eisen,<br>das <span>bleibt.</span></h1>
+      <p class="lead">Geländer, Tore und Feuerstellen, von Hand geschmiedet in unserer Werkstatt bei Freistadt.</p>
+      <div class="actions">
+        <a class="btn" href="#kontakt">Projekt anfragen</a>
+        <a class="btn ghost" href="#projekte">Projekte ansehen</a>
+      </div>
+      <dl class="spec mono" aria-label="Werkstatt in Zahlen">
+        <div><dt>Esse</dt><dd>ca. 1.100 °C</dd></div>
+        <div><dt>Werkstoff</dt><dd>S235JR · Edelstahl</dd></div>
+        <div><dt>Geländer nach</dt><dd>ÖNORM B 5371</dd></div>
+        <div><dt>Gebiet</dt><dd>60 km um Freistadt</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <section>
+    <div class="in head">
+      <div><p class="eyebrow">Leistungen</p><h2>Was wir schmieden</h2></div>
+      <a class="more" href="#leistungen">Alle Leistungen →</a>
+    </div>
+    <div class="rail">
+      <a class="svc" href="#leistungen"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h40M8 12v30M18 12v30M28 12v30M38 12v30M4 42h40"/><path d="M18 22c4 0 6 4 10 4"/></svg><h3>Geländer &amp; Handläufe</h3><p>Für Stiegen, Balkone und Galerien, nach ÖNORM.</p><span class="mono">ab ca. € 380 / lfm</span></a>
+      <a class="svc" href="#leistungen"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 42V14q20-12 40 0v28"/><path d="M24 8v34M14 11v31M34 11v31M4 26h40"/></svg><h3>Tore &amp; Zäune</h3><p>Hoftore, Gartentüren und Einfriedungen.</p><span class="mono">Durchfahrten bis 6 m</span></a>
+      <a class="svc" href="#leistungen"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 30q18 10 36 0"/><path d="M24 34v8M16 42h16"/><path d="M24 26c-4-4 0-8 0-14 4 5 6 9 0 14z"/></svg><h3>Feuerstellen</h3><p>Feuerschalen und Grillplatten aus 6 mm Stahl.</p><span class="mono">Ø 60 – 120 cm</span></a>
+    </div>
+    <div class="in"><p class="hint">Wischen für mehr <span aria-hidden="true">→</span></p></div>
+  </section>
+
+  <section style="background:var(--surface)">
+    <div class="in head">
+      <div><p class="eyebrow">Projekte</p><h2>Aus der Werkstatt</h2></div>
+      <a class="more" href="#projekte">Alle Projekte →</a>
+    </div>
+    <div class="rail" id="homeProjects"></div>
+    <div class="in"><p class="hint">Wischen, dann tippen für Details <span aria-hidden="true">→</span></p></div>
+  </section>
+
+  <section>
+    <div class="in">
+      <div class="head"><div><p class="eyebrow">Ablauf</p><h2>Von der Anfrage bis zur Montage</h2></div><p>Ein Geländer dauert meist 4 bis 6 Wochen ab Aufmaß.</p></div>
+      <ol class="steps">
+        <li><span class="n">1</span><div><h3>Anfrage</h3><p>Ein paar Fotos und grobe Maße genügen. Antwort innerhalb von 2 Werktagen.</p></div></li>
+        <li><span class="n">2</span><div><h3>Aufmaß vor Ort</h3><p>Wir messen genau nach, zeigen Muster und machen ein Fixpreis-Angebot.</p></div></li>
+        <li><span class="n">3</span><div><h3>Schmieden</h3><p>Jedes Teil entsteht in unserer Werkstatt. Sie können jederzeit vorbeischauen.</p></div></li>
+        <li><span class="n">4</span><div><h3>Montage</h3><p>Wir montieren selbst, räumen auf und erklären die Pflege.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="forgeband">
+    <div class="in cta">
+      <div><p class="eyebrow">Seit 1987</p><h2>Zwei Generationen am Amboss</h2><p style="margin-top:10px">Lernen Sie die Werkstatt und das Team kennen.</p></div>
+      <a class="btn" href="#ueber-uns">Über uns</a>
+    </div>
+  </section>
+</main>
+
+<!-- ============ LEISTUNGEN ============ -->
+<main data-view="leistungen">
+  <div class="hero short">
+    <img src="img/smith-metal.jpg" alt="Glühendes Eisen wird auf dem Amboss geschmiedet" loading="lazy">
+    <div class="in"><p class="eyebrow">Leistungen</p><h1>Was wir <span>schmieden</span></h1><p class="lead">Sechs Bereiche, alles aus einer Werkstatt.</p></div>
+  </div>
+  <section style="padding-top:28px">
+    <div class="in">
+      <div class="svc-list">
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h40M8 12v30M18 12v30M28 12v30M38 12v30M4 42h40"/></svg><h3>Geländer &amp; Handläufe</h3></div><p>Innen und außen, gerade oder gewendelt. Wir planen nach ÖNORM B 5371 und stimmen Höhe, Stababstand und Befestigung mit Ihrem Baumeister ab.</p><dl class="kv"><div><dt>Preis ab</dt><dd>€ 380 / lfm</dd></div><div><dt>Dauer</dt><dd>4 – 6 Wochen</dd></div><div><dt>Material</dt><dd>Flachstahl, Edelstahl</dd></div><div><dt>Oberfläche</dt><dd>geölt, verzinkt</dd></div></dl></article>
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 42V14q20-12 40 0v28"/><path d="M24 8v34M4 26h40"/></svg><h3>Tore &amp; Zäune</h3></div><p>Einfahrtstore, Gartentüren, Zäune. Auf Wunsch vorbereitet für einen elektrischen Antrieb oder eine Gegensprechanlage.</p><dl class="kv"><div><dt>Preis ab</dt><dd>€ 2.400 / Tor</dd></div><div><dt>Dauer</dt><dd>5 – 8 Wochen</dd></div><div><dt>Breite</dt><dd>bis 6 m</dd></div><div><dt>Oberfläche</dt><dd>feuerverzinkt</dd></div></dl></article>
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 30q18 10 36 0"/><path d="M24 26c-4-4 0-8 0-14 4 5 6 9 0 14z"/></svg><h3>Feuerstellen</h3></div><p>Feuerschalen, Grillplatten und Kaminbesteck für Garten, Terrasse und Gastgarten. Massiv, damit sie sich nicht verziehen.</p><dl class="kv"><div><dt>Preis ab</dt><dd>€ 690</dd></div><div><dt>Dauer</dt><dd>2 – 3 Wochen</dd></div><div><dt>Stärke</dt><dd>6 mm Stahl</dd></div><div><dt>Größe</dt><dd>Ø 60 – 120 cm</dd></div></dl></article>
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 14h36v6H6zM10 20v22M38 20v22"/></svg><h3>Möbel &amp; Beschläge</h3></div><p>Tischgestelle, Regalträger, Griffe und Beschläge. Wir arbeiten oft mit Tischlern zusammen: Holz von dort, Stahl von uns.</p><dl class="kv"><div><dt>Preis ab</dt><dd>auf Anfrage</dd></div><div><dt>Dauer</dt><dd>2 – 4 Wochen</dd></div><div><dt>Stück</dt><dd>Einzel oder Serie</dd></div><div><dt>Partner</dt><dd>Tischlereien</dd></div></dl></article>
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 40l14-14M22 26l4-10 10-4-4 10z"/></svg><h3>Restaurierung</h3></div><p>Alte Gitter, Grabkreuze, Tore und Beschläge. Wir entrosten, ergänzen fehlende Teile in alter Technik und montieren wieder.</p><dl class="kv"><div><dt>Preis</dt><dd>nach Aufwand</dd></div><div><dt>Dauer</dt><dd>je nach Stück</dd></div><div><dt>Technik</dt><dd>Feuerschweißen</dd></div><div><dt>Auch für</dt><dd>Denkmalschutz</dd></div></dl></article>
+        <article class="svc-row"><div class="top2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20l18-12 18 12"/><path d="M14 24v16M34 24v16"/></svg><h3>Vordächer</h3></div><p>Stahl und Glas über Haustür und Terrasse. Statisch berechnet für die Schneelast in Ihrer Gemeinde.</p><dl class="kv"><div><dt>Preis ab</dt><dd>€ 1.900</dd></div><div><dt>Dauer</dt><dd>4 – 6 Wochen</dd></div><div><dt>Glas</dt><dd>VSG 2 × 8 mm</dd></div><div><dt>Statik</dt><dd>inklusive</dd></div></dl></article>
+      </div>
+      <div class="head" style="margin-top:48px"><div><p class="eyebrow">Fragen</p><h2>Häufig gefragt</h2></div></div>
+      <details><summary>Kommen Sie auch außerhalb des Mühlviertels?</summary><p>Ja, im Umkreis von etwa 60 km um Freistadt regelmäßig. Weiter weg nach Absprache, die Anfahrt verrechnen wir dann extra.</p></details>
+      <details><summary>Wie genau ist der Fixpreis?</summary><p>Nach dem Aufmaß vor Ort bekommen Sie einen Fixpreis. Der ändert sich nur, wenn Sie etwas am Entwurf ändern.</p></details>
+      <details><summary>Brauche ich eine Genehmigung?</summary><p>Für Geländer meistens nicht, für große Vordächer und Tore an der Straße manchmal schon. Wir sagen Ihnen beim Aufmaß, was nötig ist.</p></details>
+      <details><summary>Wie pflege ich geölten Stahl?</summary><p>Einmal im Jahr mit Leinöl abreiben. Wir zeigen es Ihnen bei der Montage und lassen eine kleine Flasche da.</p></details>
+    </div>
+  </section>
+  <section class="forgeband"><div class="in cta"><div><h2>Passt etwas davon?</h2><p style="margin-top:8px">Schicken Sie uns ein paar Fotos und Maße.</p></div><a class="btn" href="#kontakt">Projekt anfragen</a></div></section>
+</main>
+
+<!-- ============ PROJEKTE ============ -->
+<main data-view="projekte">
+  <div class="hero short">
+    <img src="img/smith-gate.jpg" alt="Schmiedeeisernes Gartentor" loading="lazy">
+    <div class="in"><p class="eyebrow">Projekte</p><h1>Aus der <span>Werkstatt</span></h1><p class="lead">Tippen Sie auf ein Projekt für Maße, Material und die Geschichte dahinter.</p></div>
+  </div>
+  <section style="padding-top:28px">
+    <div class="in">
+      <div class="filters" role="group" aria-label="Projekte filtern">
+        <button aria-pressed="true" data-f="alle">Alle</button><button aria-pressed="false" data-f="innen">Innen</button><button aria-pressed="false" data-f="aussen">Außen</button><button aria-pressed="false" data-f="alt">Restaurierung</button>
+      </div>
+      <div class="grid-proj" id="allProjects"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PROJECT DETAIL (filled by script) ============ -->
+<main data-view="projekt" id="projectView"></main>
+
+<!-- ============ ÜBER UNS ============ -->
+<main data-view="ueber-uns">
+  <div class="hero short">
+    <img src="img/smith-anvil.jpg" alt="Schmied am Amboss" loading="lazy">
+    <div class="in"><p class="eyebrow">Über uns</p><h1>Zwei Generationen <span>am Amboss</span></h1></div>
+  </div>
+  <section>
+    <div class="in about">
+      <div>
+        <p class="eyebrow">Geschichte</p>
+        <h2 style="margin-bottom:22px">Vom Stadel zur Werkstatt</h2>
+        <ol class="timeline">
+          <li><b>1987</b><p>Josef Leitner beginnt in einem alten Stadel mit Esse und Amboss vom Großvater.</p></li>
+          <li><b>2004</b><p>Sohn Markus legt die Meisterprüfung in Metalltechnik ab und steigt ein.</p></li>
+          <li><b>2015</b><p>Umzug in die neue Werkstatt in Freistadt, mit Lufthammer und Schweißplatz.</p></li>
+          <li><b>2024</b><p>Markus übernimmt den Betrieb. Josef kommt noch jeden Dienstag zum Schmieden.</p></li>
+        </ol>
+      </div>
+      <div>
+        <p class="eyebrow">Team</p>
+        <h2 style="margin-bottom:22px">Wer hier arbeitet</h2>
+        <div class="team">
+          <div><b>Markus</b><span>Meister, Chef</span></div>
+          <div><b>Josef</b><span>Gründer, dienstags</span></div>
+          <div><b>Stefan</b><span>Geselle, Montage</span></div>
+          <div><b>Lena</b><span>Lehrling, 2. Jahr</span></div>
+        </div>
+        <p style="margin-top:22px;color:var(--muted)">Wir arbeiten mit Esse, Lufthammer und viel Handarbeit. Was wir nicht selbst schmieden können, sagen wir gleich dazu.</p>
+      </div>
+    </div>
+  </section>
+  <section class="forgeband">
+    <div class="in">
+      <p class="eyebrow">Auf einen Blick</p>
+      <dl class="facts">
+        <div><dt>Betrieb</dt><dd>Meisterbetrieb</dd></div>
+        <div><dt>Gewährleistung</dt><dd>3 Jahre</dd></div>
+        <div><dt>Projekte pro Jahr</dt><dd>ca. 60</dd></div>
+        <div><dt>Partner</dt><dd>Tischler, Zimmerer</dd></div>
+      </dl>
+      <div class="cta" style="margin-top:28px"><p>Besuchen Sie uns in der Werkstatt, am besten nach kurzer Anmeldung.</p><a class="btn" href="#kontakt">Termin ausmachen</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ KONTAKT ============ -->
+<main data-view="kontakt">
+  <section>
+    <div class="in contact">
+      <div>
+        <div class="head"><div><p class="eyebrow">Kontakt</p><h2>Projekt anfragen</h2></div><p>Wir melden uns innerhalb von 2 Werktagen.</p></div>
+        <form id="f" novalidate>
+          <div class="full">
+            <p style="font-weight:700;font-size:.9rem;margin-bottom:8px">Was soll geschmiedet werden?</p>
+            <div class="chips" role="group" aria-label="Art des Projekts">
+              <label><input type="radio" name="art" id="a1" checked><span>Geländer</span></label>
+              <label><input type="radio" name="art" id="a2"><span>Tor / Zaun</span></label>
+              <label><input type="radio" name="art" id="a3"><span>Feuerstelle</span></label>
+              <label><input type="radio" name="art" id="a4"><span>Möbel</span></label>
+              <label><input type="radio" name="art" id="a5"><span>Restaurierung</span></label>
+            </div>
+          </div>
+          <label>Name<input id="name" name="name" autocomplete="name" required></label>
+          <label>Ort<input id="ort" name="ort" placeholder="z. B. Freistadt"></label>
+          <label class="full">Beschreibung<textarea id="msg" name="msg" placeholder="Ungefähre Maße, Material, Wunschtermin"></textarea></label>
+          <div class="full" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn" type="submit">Anfrage senden</button>
+            <span id="sent" role="status" hidden>Danke! Dies ist eine Demo, die Anfrage wurde nicht verschickt.</span>
+          </div>
+        </form>
+      </div>
+      <div class="addr">
+        <div class="card"><p class="eyebrow">Werkstatt</p><p style="margin-top:6px">Kunstschmiede Leitner<br>Schmiedgasse 4, 4240 Freistadt</p></div>
+        <div class="card"><p class="eyebrow">Telefon</p><p class="mono" style="margin-top:6px;font-size:1.05rem">+43 664 123 45 67</p></div>
+        <div class="card"><p class="eyebrow">Öffnungszeiten</p><p class="mono" style="margin-top:6px">Mo – Do 7:00 – 16:00<br>Fr 7:00 – 12:00</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site"><div class="in">
+  <nav aria-label="Fußzeile"><a href="#start">Start</a><a href="#leistungen">Leistungen</a><a href="#projekte">Projekte</a><a href="#ueber-uns">Über uns</a><a href="#kontakt">Kontakt</a></nav>
+  <span>© 2026 Kunstschmiede Leitner · Impressum · Datenschutz · Beispielseite: fiktiver Betrieb · Fotos: Unsplash</span>
+</div></footer>
+
+<nav class="actionbar" aria-label="Schnellzugriff">
+  <a class="btn ghost" href="tel:+436641234567">Anrufen</a>
+  <a class="btn" href="#kontakt">Anfragen</a>
+</nav>
+
+<script>
+(function(){
+  var P=[
+    {id:'gelaender',cat:'innen',title:'Stiegengeländer',img:'img/smith-railing.jpg',alt:'Geschmiedetes Geländer an einer Steintreppe',place:'Altbau, Freistadt',year:'2025',spec:[['Länge','14 lfm'],['Material','Flachstahl 40 × 8'],['Oberfläche','geölt'],['Bauzeit','5 Wochen']],story:['Die Besitzer wollten ein Geländer, das zum 200 Jahre alten Haus passt, aber nicht nach Museum aussieht.','Wir haben die Ranken vom alten Kellergitter abgenommen und neu interpretiert. Jede Ranke ist frei geschmiedet, keine gleicht der anderen.'],q:['Man sieht, dass da ein Mensch mit dem Hammer gearbeitet hat.','Familie Hofer']},
+    {id:'tor',cat:'aussen',title:'Gartentor',img:'img/smith-gate.jpg',alt:'Schmiedeeisernes Gartentor in einer Ziegelmauer',place:'Vierkanthof, Bad Leonfelden',year:'2025',spec:[['Breite','2,4 m, zweiflügelig'],['Material','S235JR'],['Oberfläche','feuerverzinkt'],['Bauzeit','7 Wochen']],story:['Der Durchgang in der alten Ziegelmauer war 60 Jahre lang mit einer Holzlatte verschlossen.','Das neue Tor greift das Wappen des Hofes auf. Es ist feuerverzinkt und hält damit auch den Mühlviertler Winter aus.'],q:['Jeder Gast bleibt erst einmal davor stehen.','Familie Pühringer']},
+    {id:'feuerschale',cat:'aussen',title:'Feuerschale',img:'img/smith-firepit.jpg',alt:'Brennende Feuerschale aus Stahl bei Sonnenuntergang',place:'Gastgarten, Sternstein',year:'2024',spec:[['Durchmesser','100 cm'],['Material','6 mm Stahl'],['Oberfläche','Edelrost'],['Bauzeit','2 Wochen']],story:['Für den Gastgarten eines Ausflugsgasthauses: groß genug für 20 Gäste rundherum.','Die Schale ist aus einem Stück getrieben und steht auf drei geschmiedeten Füßen.'],q:['Seit die Schale da ist, bleiben die Leute länger sitzen.','Gasthaus am Sternstein']},
+    {id:'restaurierung',cat:'alt',title:'Kirchengitter',img:'img/smith-metal.jpg',alt:'Glühendes Eisen wird auf dem Amboss bearbeitet',place:'Pfarrkirche, Mühlviertel',year:'2024',spec:[['Alter','ca. 1780'],['Arbeit','Entrosten, Ergänzen'],['Technik','Feuerschweißen'],['Dauer','3 Monate']],story:['Ein barockes Gitter mit fehlenden Ranken und viel Rost.','Fehlende Teile haben wir in alter Technik nachgeschmiedet, abgestimmt mit dem Bundesdenkmalamt.'],q:['Man sieht nicht, wo alt aufhört und neu anfängt.','Pfarrgemeinderat']}
+  ];
+  function card(p){return '<a class="job" href="#projekt-'+p.id+'" data-cat="'+p.cat+'"><img src="'+p.img+'" alt="'+p.alt+'" loading="lazy"><div class="txt"><p class="mono">'+p.place+' · '+p.year+'</p><h3>'+p.title+'</h3><span class="more">Details ansehen →</span></div></a>';}
+  document.getElementById('homeProjects').innerHTML=P.slice(0,3).map(card).join('');
+  document.getElementById('allProjects').innerHTML=P.map(card).join('');
+  // filters
+  var fb=document.querySelectorAll('.filters button');
+  fb.forEach(function(b){b.addEventListener('click',function(){fb.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});var f=b.dataset.f;document.querySelectorAll('#allProjects .job').forEach(function(j){j.hidden=!(f==='alle'||j.dataset.cat===f);});});});
+  function renderProject(id){
+    var i=P.findIndex(function(p){return p.id===id;});if(i<0)return false;var p=P[i],prev=P[(i+P.length-1)%P.length],next=P[(i+1)%P.length];
+    document.getElementById('projectView').innerHTML='<div class="in crumbs"><a href="#projekte">← Alle Projekte</a></div>'+
+      '<div class="in pd"><div><img class="pd-photo" src="'+p.img+'" alt="'+p.alt+'"><div class="story" style="margin-top:22px"><p class="eyebrow">'+p.place+' · '+p.year+'</p><h2 style="margin:6px 0 14px">'+p.title+'</h2><p>'+p.story[0]+'</p><p>'+p.story[1]+'</p></div></div>'+
+      '<div style="display:grid;gap:22px"><table class="spec-table"><tbody>'+p.spec.map(function(r){return '<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>'+
+      '<blockquote class="quote">„'+p.q[0]+'“<footer>'+p.q[1]+'</footer></blockquote><a class="btn" href="#kontakt">Ähnliches Projekt anfragen</a>'+
+      '<nav class="pager" aria-label="Weitere Projekte"><a href="#projekt-'+prev.id+'"><span>← Vorheriges</span><b>'+prev.title+'</b></a><a href="#projekt-'+next.id+'"><span>Nächstes →</span><b>'+next.title+'</b></a></nav></div></div>';
+    return true;
+  }
+  // router
+  var views=[].slice.call(document.querySelectorAll('[data-view]'));
+  var b=document.getElementById('menuBtn'),d=document.getElementById('drawer');
+  function route(){
+    var h=(location.hash||'#start').slice(1),key=h;
+    if(h.indexOf('projekt-')===0){key=renderProject(h.slice(8))?'projekt':'projekte';}
+    if(!views.some(function(v){return v.dataset.view===key;}))key='start';
+    views.forEach(function(v){v.classList.toggle('on',v.dataset.view===key);});
+    var navKey=key==='projekt'?'projekte':key;
+    document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===navKey)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    d.hidden=true;b.setAttribute('aria-expanded','false');
+    window.scrollTo(0,0);
+    if(key==='start')sizeSparks();
+  }
+  addEventListener('hashchange',route);
+  b.addEventListener('click',function(){var o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Menü schließen':'Menü öffnen');});
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();var n=document.getElementById('name');
+    if(!n.value.trim()){n.focus();n.setAttribute('aria-invalid','true');return;}
+    n.removeAttribute('aria-invalid');document.getElementById('sent').hidden=false;
+  });
+  // sparks
+  var c=document.getElementById('sparks'),x=c.getContext&&c.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,Pp=[];
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function sizeSparks(){if(!x)return;var r=c.getBoundingClientRect();W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);}
+  function sp(){return{x:W*(.35+Math.random()*.6),y:H*(.55+Math.random()*.2),vx:(Math.random()-.5)*.7,vy:-(.5+Math.random()*1.5),l:0,m:90+Math.random()*120,r:Math.random()*1.5+.4};}
+  function draw(){x.clearRect(0,0,W,H);for(var i=0;i<Pp.length;i++){var p=Pp[i],t=p.l/p.m,a=Math.max(0,1-t);x.fillStyle='rgba(240,'+Math.round(160-70*t)+','+Math.round(70-40*t)+','+(a*.9).toFixed(3)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}}
+  function step(){if(W>0){if(Pp.length<55)Pp.push(sp());for(var i=Pp.length-1;i>=0;i--){var p=Pp[i];p.x+=p.vx+Math.sin((p.l+i)*.06)*.3;p.y+=p.vy;p.l++;if(p.l>p.m)Pp.splice(i,1);}draw();}requestAnimationFrame(step);}
+  addEventListener('resize',sizeSparks);
+  route();
+  if(x){sizeSparks();if(reduce){for(var k=0;k<40;k++){var p=sp();p.l=Math.random()*p.m*.6;Pp.push(p);}draw();}else step();}
+})();
+</script>
+
+</body>
+</html>

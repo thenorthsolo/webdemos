@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Klangwerk Linz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one long page over a fixed, live ASCII field (canvas). The hero microphone is rendered in characters; characters flee the cursor/finger and glow amber. Content sits on dark glass panels. Deliberately single dark look (studio at night). Mobile-first; desktop ≥820px goes two-column. */
+:root{
+  color-scheme:dark;
+  --bg:#0c0b12; --panel:rgba(16,15,24,.86); --panel-solid:#14131d; --ink:#f3efe7; --muted:#a29fb4; --line:#2a2838;
+  --field:#3a3752; --field-mid:#7c77a0; --field-hi:#e4e0f2; --amber:#ffb347; --amber-ink:#1d1206; --hot:#fff3dd;
+  --display:"Syne","Arial Black",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --gut:max(18px,env(safe-area-inset-left,0px)); --gutr:max(18px,env(safe-area-inset-right,0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
+.page{position:relative;z-index:1}
+.in{max-width:1180px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:2.2rem} h3{font-size:1.2rem}
+p{margin:0;max-width:60ch}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+.eyebrow{font-family:var(--mono);font-size:.74rem;color:var(--amber);letter-spacing:.08em}
+.eyebrow::before{content:"// "}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:4px;font-family:var(--mono);font-weight:600;font-size:.9rem;text-decoration:none;border:1px solid var(--amber);cursor:pointer;letter-spacing:.02em}
+.btn.solid{background:var(--amber);color:var(--amber-ink)}
+.btn.ghost{background:rgba(12,11,18,.5);color:var(--ink);border-color:var(--field-mid)}
+.btn:hover{box-shadow:0 0 0 3px rgba(255,179,71,.18)}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(12,11,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.logo{font-family:var(--mono);font-weight:600;letter-spacing:.1em;text-decoration:none;font-size:.88rem;white-space:nowrap;flex:0 0 auto}
+.btn{white-space:nowrap}
+@media (max-width:819px){.hero .actions .btn{padding:0 14px;font-size:.84rem}}
+.logo .cur{display:inline-block;width:.6em;height:1em;background:var(--amber);vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.logo .cur{animation:none}}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--gutr));padding-right:var(--gutr);min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;font-family:var(--mono);font-size:.78rem;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:4px;min-height:40px;display:flex;align-items:center}
+.nav a:hover,.nav a.on{color:var(--ink);background:rgba(255,179,71,.1)}
+
+/* Hero */
+.hero{min-height:clamp(560px,92svh,900px);display:flex;align-items:flex-end;padding-block:40px 30px}
+.hero .copy{max-width:620px;display:grid;gap:16px;position:relative}
+.hero h1{font-size:clamp(3rem,13vw,6.6rem);text-shadow:0 2px 24px rgba(12,11,18,.9)}
+.hero h1 .a{color:var(--amber)}
+.hero .lead{color:#d9d5e6;font-size:1.06rem;text-shadow:0 1px 12px rgba(12,11,18,1);background:rgba(12,11,18,.45);padding:2px 0}
+.hero .actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero .actions .btn{flex:1 1 150px}
+.hint{color:var(--muted)}
+.ticker{display:flex;gap:8px;flex-wrap:wrap}
+.ticker span{border:1px solid var(--line);background:rgba(12,11,18,.7);padding:6px 10px;border-radius:4px}
+
+/* Panels */
+section{padding-block:40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.head{display:grid;gap:8px;margin-bottom:20px}
+.head p{color:var(--muted)}
+.rooms{display:grid;gap:14px}
+.room{background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.room img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:saturate(.85)}
+.room .txt{padding:16px;display:grid;gap:8px}
+.room p{color:var(--muted);font-size:.95rem}
+.room dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0 0}
+.room dt{color:var(--muted)} .room dd{margin:0;color:var(--ink)}
+
+.price-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.price-table td{padding:14px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.price-table td:last-child{text-align:right;font-family:var(--mono);color:var(--amber);white-space:nowrap;padding-left:12px}
+.price-table small{display:block;color:var(--muted);font-size:.85rem}
+
+.gear{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gear h3{font-family:var(--mono);font-size:.8rem;color:var(--amber);letter-spacing:.08em;margin-bottom:8px;font-weight:600}
+.gear ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.82rem;display:grid;gap:4px;color:#d8d4e4}
+.gear li::before{content:"> ";color:var(--field-mid)}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(12,11,18,.6)}
+.steps .n{font-family:var(--mono);color:var(--amber);font-size:1rem}
+.steps p{color:var(--muted);font-size:.94rem}
+
+.quotes{display:grid;gap:12px}
+.quote{border-left:2px solid var(--amber);padding:6px 0 6px 14px}
+.quote p{font-size:1.05rem}
+.quote footer{font-family:var(--mono);font-size:.76rem;color:var(--muted);margin-top:6px}
+
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+input,select{font:inherit;font-family:var(--body);font-size:16px;color:var(--ink);background:#0f0e16;border:1px solid var(--line);border-radius:6px;min-height:50px;padding:10px 12px;width:100%;min-width:0}
+input[type=range]{padding:0;min-height:44px;accent-color:var(--amber);background:transparent;border:0}
+.calc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px dashed var(--line);padding-top:14px}
+.calc b{font-family:var(--display);font-size:2rem;color:var(--amber);font-variant-numeric:tabular-nums}
+#bmsg{font-family:var(--mono);font-size:.85rem;color:var(--amber)}
+details{border-bottom:1px dashed var(--line)}
+summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"[+]";font-family:var(--mono);color:var(--amber)}
+details[open] summary::after{content:"[–]"}
+details p{padding-bottom:16px;color:var(--muted)}
+.contact{display:grid;gap:12px}
+.contact .c{border:1px solid var(--line);border-radius:8px;padding:14px;background:rgba(12,11,18,.6)}
+footer.site{position:relative;z-index:1;padding-block:26px;color:var(--muted);font-family:var(--mono);font-size:.74rem;border-top:1px solid var(--line);background:var(--bg)}
+
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px var(--gutr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gut);background:rgba(12,11,18,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+
+@media (min-width:820px){
+  body{padding-bottom:0}
+  .actionbar{display:none}
+  .nav{margin-right:0;padding-right:0}
+  .nav a{font-size:.82rem;padding:8px 12px}
+  h2{font-size:3rem}
+  section{padding-block:64px}
+  .hero{align-items:center}
+  .hero .actions .btn{flex:0 0 auto}
+  .panel{padding:40px}
+  .head{grid-template-columns:1fr 1fr;align-items:end;gap:24px}
+  .rooms{grid-template-columns:repeat(3,1fr);gap:18px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .gear{grid-template-columns:repeat(4,1fr)}
+  .steps{grid-template-columns:repeat(5,1fr)}
+  .steps li{grid-template-columns:1fr}
+  .quotes{grid-template-columns:repeat(3,1fr);gap:24px}
+  form{grid-template-columns:1fr 1fr} form .full{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<div class="page">
+<header class="top">
+  <div class="in bar">
+    <a class="logo" href="#start">KLANGWERK<span class="cur" aria-hidden="true"></span></a>
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#studio">Studio</a><a href="#preise">Preise</a><a href="#equipment">Equipment</a><a href="#buchen">Buchen</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="in hero" id="start">
+    <div class="copy">
+      <p class="eyebrow">Tonstudio &amp; Proberäume · Linz-Urfahr</p>
+      <h1 data-scramble aria-label="Dein Sound. Unser Raum."><span class="s">Dein Sound.</span><br><span class="s a">Unser Raum.</span></h1>
+      <p class="lead">Aufnahme, Mix und Mastering in einem akustisch geplanten Studio an der Donau. Für Bands, Podcasts und alle, die gut klingen wollen.</p>
+      <div class="actions"><a class="btn solid" href="#buchen">Session buchen</a><a class="btn ghost" href="#preise">Preise ansehen</a></div>
+      <div class="ticker mono" aria-label="Studio in Zahlen"><span>Regie 32 m²</span><span>Aufnahme 48 m²</span><span>RT60 0,4 s</span><span>24 Kanäle</span></div>
+      <p class="mono hint" id="hint">↳ Maus bewegen oder über den Bildschirm wischen</p>
+    </div>
+  </div>
+
+  <section id="studio">
+    <div class="in"><div class="panel">
+      <div class="head"><div><p class="eyebrow">Studio</p><h2 data-scramble>Drei Räume</h2></div><p>Jeder Raum ist schwimmend gelagert und akustisch eingemessen. Ihr hört, was wirklich passiert.</p></div>
+      <div class="rooms">
+        <article class="room"><img src="img/studio-room.jpg" alt="Regieraum mit Lautsprechern und Mischpult" loading="lazy"><div class="txt"><h3>Regie</h3><p>Hier wird gemischt und gemastert. Holz, Pflanzen, Tageslicht.</p><dl class="mono"><dt>Fläche</dt><dd>32 m²</dd><dt>Abhöre</dt><dd>Genelec 8351</dd></dl></div></article>
+        <article class="room"><img src="img/studio-console.jpg" alt="Aufnahmeraum mit Gitarren an der Wand und großem Mischpult" loading="lazy"><div class="txt"><h3>Aufnahmeraum</h3><p>Groß genug für eine ganze Band, mit eigener Gesangskabine.</p><dl class="mono"><dt>Fläche</dt><dd>48 m²</dd><dt>Nachhall</dt><dd>0,4 s</dd></dl></div></article>
+        <article class="room"><img src="img/studio-music-room.jpg" alt="Proberaum mit Instrumenten und Licht" loading="lazy"><div class="txt"><h3>Proberaum</h3><p>Komplett ausgestattet, stundenweise oder im Monatsabo.</p><dl class="mono"><dt>Fläche</dt><dd>26 m²</dd><dt>Zugang</dt><dd>24/7 mit Code</dd></dl></div></article>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="preise">
+    <div class="in two">
+      <div class="panel">
+        <div class="head" style="grid-template-columns:1fr"><div><p class="eyebrow">Preise</p><h2 data-scramble>Klar und fair</h2></div></div>
+        <table class="price-table"><tbody>
+          <tr><td>Proberaum<small>inkl. Backline, pro Stunde</small></td><td>€ 12 / h</td></tr>
+          <tr><td>Aufnahme mit Tontechniker<small>Regie + Aufnahmeraum</small></td><td>€ 45 / h</td></tr>
+          <tr><td>Tagesbuchung<small>8 Stunden, inkl. Techniker</small></td><td>€ 320</td></tr>
+          <tr><td>Podcast-Aufnahme<small>bis 4 Mikrofone, Schnitt extra</small></td><td>€ 35 / h</td></tr>
+          <tr><td>Mixing<small>pro Song, 2 Korrekturrunden</small></td><td>ab € 120</td></tr>
+          <tr><td>Mastering<small>pro Song, Streaming + CD</small></td><td>€ 40</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel" id="equipment">
+        <div class="head" style="grid-template-columns:1fr"><div><p class="eyebrow">Equipment</p><h2 data-scramble>Was hier steht</h2></div></div>
+        <div class="gear">
+          <div><h3>MIKROFONE</h3><ul><li>Neumann U 87 Ai</li><li>AKG C414 XLII</li><li>Shure SM7B</li><li>Sennheiser MD 421</li></ul></div>
+          <div><h3>WANDLER</h3><ul><li>RME Fireface UFX III</li><li>24 Kanäle</li><li>96 kHz / 24 bit</li></ul></div>
+          <div><h3>ABHÖRE</h3><ul><li>Genelec 8351</li><li>Yamaha NS-10</li><li>Kopfhörer-Mix × 6</li></ul></div>
+          <div><h3>BACKLINE</h3><ul><li>Yamaha Klavier U3</li><li>Fender Twin Reverb</li><li>Ampeg SVT</li><li>Gretsch Drumset</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="in"><div class="panel">
+      <div class="head"><div><p class="eyebrow">Ablauf</p><h2 data-scramble>Von der Idee zum Release</h2></div><p>Eine Single dauert bei uns meist 2 bis 3 Wochen.</p></div>
+      <ol class="steps">
+        <li><span class="n">01</span><div><h3>Anfrage</h3><p>Schickt uns Demos oder einen Link.</p></div></li>
+        <li><span class="n">02</span><div><h3>Vorgespräch</h3><p>Sound, Budget und Termine klären.</p></div></li>
+        <li><span class="n">03</span><div><h3>Session</h3><p>Aufnahme im Studio, live oder Spur für Spur.</p></div></li>
+        <li><span class="n">04</span><div><h3>Mix &amp; Master</h3><p>Ihr hört Zwischenstände online.</p></div></li>
+        <li><span class="n">05</span><div><h3>Release</h3><p>Fertige Dateien für Spotify, Radio und Vinyl.</p></div></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section>
+    <div class="in"><div class="panel">
+      <div class="head"><div><p class="eyebrow">Stimmen</p><h2 data-scramble>Wer hier war</h2></div></div>
+      <div class="quotes">
+        <blockquote class="quote"><p>„Wir haben unser ganzes Album hier aufgenommen. Der Raum klingt einfach.“</p><footer>Donaurausch · Indie-Band</footer></blockquote>
+        <blockquote class="quote"><p>„Endlich ein Podcast-Sound ohne Hall. Und Kaffee gibt's auch.“</p><footer>Urfahraner G'spräch · Podcast</footer></blockquote>
+        <blockquote class="quote"><p>„Mastering in zwei Tagen, und es klingt im Auto genauso gut wie auf Kopfhörern.“</p><footer>Lisa M. · Singer-Songwriterin</footer></blockquote>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="buchen">
+    <div class="in two">
+      <div class="panel">
+        <div class="head" style="grid-template-columns:1fr"><div><p class="eyebrow">Buchen</p><h2 data-scramble>Session planen</h2></div><p>Wähle Leistung und Dauer, du siehst sofort den Preis.</p></div>
+        <form id="bf" novalidate>
+          <label class="full">Leistung<select id="svc"><option value="45">Aufnahme mit Tontechniker (€ 45/h)</option><option value="12">Proberaum (€ 12/h)</option><option value="35">Podcast-Aufnahme (€ 35/h)</option><option value="day">Tagesbuchung (8 h, € 320)</option></select></label>
+          <label>Datum<input type="date" id="date"></label>
+          <label>Beginn<select id="start"><option>10:00</option><option selected>14:00</option><option>18:00</option><option>20:00</option></select></label>
+          <label class="full">Dauer: <output id="hrsOut">3 Stunden</output><input type="range" id="hrs" min="1" max="10" value="3"></label>
+          <label class="full">Name / Band<input id="bname" autocomplete="name" placeholder="z. B. Donaurausch"></label>
+          <div class="full calc"><span class="mono">Voraussichtlich</span><b id="total">€ 135</b></div>
+          <button class="btn solid full" type="submit">Anfrage senden</button>
+          <p id="bmsg" class="full" role="status" hidden></p>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="head" style="grid-template-columns:1fr"><div><p class="eyebrow">FAQ</p><h2 data-scramble>Gut zu wissen</h2></div></div>
+        <details><summary>Bringen wir eigene Instrumente mit?</summary><p>Gern. Verstärker, Drumset und Klavier sind da, eigene Gitarren und Snares klingen oft persönlicher.</p></details>
+        <details><summary>Wie bekommen wir die Aufnahmen?</summary><p>Als Download-Link am selben Abend, auf Wunsch auch alle Einzelspuren.</p></details>
+        <details><summary>Gibt es Rabatt für Schulbands?</summary><p>Ja, 20 % für Schulen und Musikschulen in Oberösterreich.</p></details>
+        <div class="contact" style="margin-top:22px">
+          <div class="c"><p class="eyebrow">Adresse</p><p>Klangwerk Linz<br>Donaustraße 8, 4040 Linz</p></div>
+          <div class="c"><p class="eyebrow">Telefon</p><p class="mono" style="font-size:.95rem">+43 660 555 12 34</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site"><div class="in">© 2026 Klangwerk Linz · Impressum · Datenschutz · Beispielseite: fiktiver Betrieb · Fotos: Unsplash</div></footer>
+</div>
+
+<nav class="actionbar" aria-label="Schnellzugriff"><a class="btn ghost" href="tel:+436605551234">Anrufen</a><a class="btn solid" href="#buchen">Session buchen</a></nav>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var css=getComputedStyle(document.documentElement);
+  function v(n){return css.getPropertyValue(n).trim();}
+  var COL={dim:v('--field'),mid:v('--field-mid'),hi:v('--field-hi'),amber:v('--amber'),hot:v('--hot')};
+  var RAMP=' .`:-~=+*x#%@'.split('');
+  var GLITCH='01<>/\\|{}[]#$%&*+=?!'.split('');
+
+  // ---------- booking calc ----------
+  var svc=document.getElementById('svc'),hrs=document.getElementById('hrs'),out=document.getElementById('hrsOut'),tot=document.getElementById('total');
+  function calc(){var day=svc.value==='day';hrs.disabled=day;var h=day?8:+hrs.value;out.textContent=h+(h===1?' Stunde':' Stunden');var p=day?320:h*(+svc.value);tot.textContent='€ '+p.toLocaleString('de-AT');}
+  svc.addEventListener('change',calc);hrs.addEventListener('input',calc);calc();
+  var dt=new Date(Date.now()+7*864e5);document.getElementById('date').value=dt.toISOString().slice(0,10);
+  document.getElementById('bf').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('bmsg');var n=document.getElementById('bname').value.trim();m.hidden=false;m.textContent=n?'> Danke, '+n+'. Demo: Anfrage für '+tot.textContent+' wurde nicht wirklich gesendet.':'> Bitte Name oder Bandname eintragen.';});
+
+  // ---------- nav highlight ----------
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=secs.indexOf(e.target);links.forEach(function(l,j){l.classList.toggle('on',j===i);});}});},{rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(function(s){if(s)io.observe(s);});
+  }
+
+  // ---------- text scramble ----------
+  function scramble(el){
+    if(reduce||el.dataset.done)return;el.dataset.done=1;
+    var nodes=el.querySelectorAll('.s');if(!nodes.length)nodes=[el];
+    [].forEach.call(nodes,function(n){var fin=n.textContent,f=0,total=26;
+      var done=false;setTimeout(function(){done=true;n.textContent=fin;},1400);
+      (function tick(){if(done)return;var t=f/total,s='';for(var i=0;i<fin.length;i++){var ch=fin[i];s+=(ch===' '||i<t*fin.length)?ch:GLITCH[(Math.random()*GLITCH.length)|0];}n.textContent=s;if(f++<total)requestAnimationFrame(tick);else n.textContent=fin;})();});
+  }
+  var sc=[].slice.call(document.querySelectorAll('[data-scramble]'));
+  if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){scramble(e.target);so.unobserve(e.target);}});},{threshold:.6});sc.forEach(function(s){so.observe(s);});}
+
+  // ---------- ASCII field ----------
+  var cv=document.getElementById('field'),cx=cv.getContext('2d');
+  var dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,CW=10,CH=16,FS=13,cols=0,rows=0;
+  var dx,dy,vx,vy,heat;            // per viewport cell
+  var img=new Image(),imgReady=false,lum=null,mic={c0:0,r0:0,cols:0,rows:0};
+  var hero=document.getElementById('start');
+  var px=-9999,py=-9999,lastMove=0,scrollY0=window.scrollY,sv=0;
+
+  function layout(){
+    W=innerWidth;H=innerHeight;var small=W<820;
+    CW=small?9:10;CH=small?14:16;FS=small?12:13;
+    cols=Math.ceil(W/CW)+1;rows=Math.ceil(H/CH)+2;
+    cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    cx.font='500 '+FS+'px "JetBrains Mono", ui-monospace, Menlo, monospace';cx.textBaseline='top';
+    var n=cols*rows;dx=new Float32Array(n);dy=new Float32Array(n);vx=new Float32Array(n);vy=new Float32Array(n);heat=new Float32Array(n);
+    sampleMic();
+  }
+  function sampleMic(){
+    if(!imgReady)return;
+    var r=hero.getBoundingClientRect(),top=r.top+scrollY,hH=r.height,small=W<820;
+    // target box (page coords)
+    var bx,by,bw,bh;
+    if(small){var cp=hero.querySelector('.copy').getBoundingClientRect().top+scrollY;bw=W*.92;by=top+6;bh=Math.max(170,cp-by-10);bx=W*.04;}else{bw=W*.46;bh=hH*.9;bx=W*.52;by=top+hH*.05;}
+    var ar=img.naturalWidth/img.naturalHeight,w=bw,h=bw/ar;if(h>bh){h=bh;w=bh*ar;}
+    var x0=bx+(bw-w)/2,y0=by+(bh-h)/2;
+    mic.c0=Math.round(x0/CW);mic.r0=Math.round(y0/CH);mic.cols=Math.max(1,Math.round(w/CW));mic.rows=Math.max(1,Math.round(h/CH));
+    var oc=document.createElement('canvas');oc.width=mic.cols;oc.height=mic.rows;var o=oc.getContext('2d');
+    o.drawImage(img,0,0,mic.cols,mic.rows);var d=o.getImageData(0,0,mic.cols,mic.rows).data;
+    lum=new Float32Array(mic.cols*mic.rows);var lo=1,hi=0,i;
+    for(i=0;i<lum.length;i++){var L=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;lum[i]=L;if(L<lo)lo=L;if(L>hi)hi=L;}
+    for(i=0;i<lum.length;i++){var nrm=(lum[i]-lo)/Math.max(.01,hi-lo);nrm=nrm<.16?0:(nrm-.16)/.84;lum[i]=Math.min(1,Math.pow(nrm,.75)*1.1);}
+  }
+  img.onload=function(){imgReady=true;sampleMic();if(reduce)frame(0);};
+  img.src='img/mic-ascii.jpg';
+
+  function noise(c,r,t){return .5+.5*Math.sin(c*.19+t*.55+Math.sin(r*.07+t*.21)*2.1)*Math.cos(r*.23-t*.4+Math.sin(c*.05-t*.17)*1.7);}
+
+  var buckets={dim:[],mid:[],hi:[],amber:[],hot:[]};
+  function frame(ts){
+    var t=ts/1000,sy=scrollY;sv=sv*.9+(sy-scrollY0)*.1;scrollY0=sy;
+    // ghost cursor on touch devices / idle
+    var gx=px,gy=py;
+    if(!reduce&&ts-lastMove>2600){var hr=hero.getBoundingClientRect();if(hr.bottom>0){gx=(W<820?W*.5:W*.74)+Math.sin(t*.7)*W*(W<820?.3:.14);gy=hr.top+hr.height*(W<820?.32:.5)+Math.sin(t*1.1)*hr.height*.18;}}
+    var R=W<820?70:110,R2=R*R;
+    var rOff=Math.floor(sy/CH),yShift=-(sy-rOff*CH);
+    var boost=Math.min(1.6,Math.abs(sv)*.04);
+    for(var k in buckets)buckets[k].length=0;
+    for(var r=0;r<rows;r++){
+      var pr=r+rOff,yy=r*CH+yShift;
+      for(var c=0;c<cols;c++){
+        var i=r*cols+c,xx=c*CW;
+        // brightness
+        var b=0,inMic=false;
+        if(lum){var mc=c-mic.c0,mr=pr-mic.r0;if(mc>=0&&mr>=0&&mc<mic.cols&&mr<mic.rows){b=lum[mr*mic.cols+mc];inMic=true;}}
+        var n=noise(c,pr*.9,reduce?0:t);var bg=Math.max(0,n-.62)*(1.4+boost);
+        if(!inMic||b<bg)b=Math.max(b,bg);
+        // physics
+        if(!reduce){
+          var cxp=xx+CW/2+dx[i],cyp=yy+CH/2+dy[i],ex=cxp-gx,ey=cyp-gy,d2=ex*ex+ey*ey;
+          if(d2<R2){var d=Math.sqrt(d2)||1,f=(1-d/R);f=f*f*9;vx[i]+=ex/d*f;vy[i]+=ey/d*f;if(f/9>heat[i])heat[i]=Math.min(1,f/9*1.4);}
+          vx[i]+=-dx[i]*.06;vy[i]+=-dy[i]*.06;vx[i]*=.82;vy[i]*=.82;dx[i]+=vx[i];dy[i]+=vy[i];heat[i]*=.94;
+        }
+        var h=heat[i];
+        if(b<.035&&h<.12)continue;
+        var ch;
+        if(h>.25&&Math.random()<.35)ch=GLITCH[(Math.random()*GLITCH.length)|0];
+        else{var bb=Math.max(b,h*.55);ch=RAMP[Math.min(RAMP.length-1,Math.round(bb*(RAMP.length-1)))];if(ch===' ')continue;}
+        var px2=xx+dx[i],py2=yy+dy[i];
+        var bucket=h>.65?'hot':h>.18?'amber':inMic?(b>.5?'hi':b>.18?'mid':'dim'):(b>.55?'hi':b>.28?'mid':'dim');
+        buckets[bucket].push(ch,px2,py2);
+      }
+    }
+    cx.clearRect(0,0,W,H);
+    for(var key in buckets){var a=buckets[key];if(!a.length)continue;cx.fillStyle=COL[key];for(var j=0;j<a.length;j+=3)cx.fillText(a[j],a[j+1],a[j+2]);}
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;lastMove=performance.now();},{passive:true});
+  addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY;lastMove=performance.now();},{passive:true});
+  addEventListener('pointerup',function(e){if(e.pointerType!=='mouse'){px=py=-9999;}},{passive:true});
+  addEventListener('pointerleave',function(){px=py=-9999;});
+  var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){layout();if(reduce)frame(0);},120);});
+  if(reduce){addEventListener('scroll',function(){frame(0);},{passive:true});}
+  var go=function(){layout();if(reduce)frame(0);else requestAnimationFrame(frame);scramble(document.querySelector('.hero [data-scramble]'));};
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();
+  if(matchMedia('(hover:none)').matches)document.getElementById('hint').textContent='↳ Mit dem Finger über den Bildschirm wischen';
+})();
+</script>
+
+</body>
+</html>

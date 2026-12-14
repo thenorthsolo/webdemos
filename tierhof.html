@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Tierhof Sonnenwiese</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+/* Layout: mobile-first multi-page (hash views), app-like. Sunny photo hero with rounded frame, sticker badges, swipeable pet cards with filters, pet profile pages, donation picker with breakdown, fixed bottom bar on phones. Desktop ≥820px widens to grids. */
+:root{
+  --bg:#ffffff; --soft:#f4f7f5; --ink:#15211f; --muted:#56635f; --line:#dfe6e2;
+  --sun:#ffc83d; --sun-ink:#2a1f00; --teal:#0b6a5d; --teal-ink:#ffffff; --coral:#ff6a4b; --coral-ink:#ffffff;
+  --display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+  --gut:max(18px,env(safe-area-inset-left,0px)); --gutr:max(18px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1918; --soft:#162423; --ink:#f1f5f2; --muted:#a3b2ad; --line:#263634;
+  --teal:#3fbfa9; --teal-ink:#06201c; --coral:#ff8264; --coral-ink:#2a0c05; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1918; --soft:#162423; --ink:#f1f5f2; --muted:#a3b2ad; --line:#263634;
+  --teal:#3fbfa9; --teal-ink:#06201c; --coral:#ff8264; --coral-ink:#2a0c05; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.in{max-width:1120px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:2.1rem} h3{font-size:1.25rem}
+p{margin:0;max-width:60ch}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;font-family:var(--display);font-weight:800;font-size:1.02rem;text-decoration:none;border:0;cursor:pointer}
+.btn.coral{background:var(--coral);color:var(--coral-ink)}
+.btn.teal{background:var(--teal);color:var(--teal-ink)}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.more{font-family:var(--display);font-weight:800;color:var(--teal);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+
+[data-view]{display:none}
+[data-view].on{display:block;animation:fade .25s ease}
+@keyframes fade{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){[data-view].on{animation:none}}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.1rem;text-decoration:none;letter-spacing:-.01em}
+.logo .paw{width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.logo .paw svg{width:20px;height:20px;color:var(--sun-ink)}
+.menu-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.menu-btn svg{width:20px;height:20px}
+.navlinks{display:none}
+#drawer{border-top:1px solid var(--line);background:var(--bg)}
+#drawer a{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-family:var(--display);font-weight:800;font-size:1.35rem;text-decoration:none;border-bottom:1px solid var(--line)}
+#drawer a[aria-current="page"]{color:var(--coral)}
+.crumbs{padding-block:14px 0}
+.crumbs a{font-weight:800;color:var(--teal);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+
+/* Hero */
+.hero{padding-top:12px}
+.frame{position:relative;border-radius:28px;overflow:hidden;min-height:clamp(440px,72svh,680px);display:flex;align-items:flex-end;color:#fff}
+.frame.short{min-height:clamp(260px,40svh,380px)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(8,20,18,.8) 100%)}
+.frame .copy{position:relative;z-index:1;padding:22px}
+.frame h1{font-size:clamp(2.6rem,11vw,5.4rem)}
+.frame.short h1{font-size:clamp(2.2rem,9vw,4rem)}
+.frame h1 em{font-style:normal;color:var(--sun)}
+.frame .lead{margin-top:12px;font-size:1.05rem;color:#eef3f0}
+.frame .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.frame .actions .btn{flex:1 1 150px}
+.sticker{position:absolute;z-index:2;top:16px;right:16px;width:104px;height:104px;border-radius:50%;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:800;line-height:1.05;transform:rotate(8deg);font-size:.82rem;padding:10px;text-decoration:none}
+.sticker b{display:block;font-size:2rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats div{background:var(--soft);border-radius:18px;padding:14px 10px;text-align:center}
+.stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--teal);font-variant-numeric:tabular-nums}
+.stats span{font-size:.78rem;color:var(--muted);line-height:1.25;display:block;margin-top:2px}
+
+section{padding-block:52px}
+.head{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.head p{color:var(--muted)}
+
+/* Pets */
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:0 0 auto;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:76%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-left:var(--gut);padding-right:var(--gutr);scroll-padding-left:var(--gut);padding-bottom:10px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.petgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pet{scroll-snap-align:start;background:var(--soft);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0;text-decoration:none}
+.pet img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.pet .txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pet .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pet .age{color:var(--muted);font-size:.85rem}
+.petgrid .pet h3{font-size:1.1rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.76rem;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.pet[hidden]{display:none}
+
+/* Profile */
+.profile{display:grid;gap:20px;padding-block:14px 52px}
+.profile .ph{border-radius:28px;overflow:hidden;position:relative}
+.profile .ph img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.profile .ph .status{position:absolute;left:14px;top:14px;background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.facts div{background:var(--soft);border-radius:16px;padding:12px}
+.facts dt{font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.facts dd{margin:2px 0 0;font-weight:800}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:center}
+.checks i{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800}
+.checks .y{background:var(--teal);color:var(--teal-ink)} .checks .n{background:var(--line);color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pager a{background:var(--soft);border-radius:18px;padding:12px 14px;text-decoration:none;min-height:60px}
+.pager a span{display:block;font-size:.75rem;color:var(--muted);font-weight:800}
+.pager a b{font-family:var(--display);font-size:1.1rem}
+.pager a:last-child{text-align:right}
+
+/* Forms */
+form.card{display:grid;gap:12px;background:var(--soft);border-radius:24px;padding:18px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:.9rem}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;min-height:50px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;width:100%;min-width:0}
+textarea{min-height:100px}
+.ok{font-weight:800;color:var(--teal)}
+
+/* Donate */
+.donate{background:var(--teal);color:var(--teal-ink);border-radius:28px;padding:22px;display:grid;gap:18px}
+.donate .eyebrow{color:var(--sun)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.18);border-radius:999px;padding:4px}
+.seg button{min-height:42px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.amounts button{min-height:58px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:transparent;color:inherit;font-family:var(--display);font-weight:800;font-size:1.3rem;cursor:pointer}
+.amounts button[aria-pressed="true"]{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.effect{background:rgba(0,0,0,.18);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;min-height:72px}
+.effect .ico{flex:0 0 52px;height:52px;border-radius:50%;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:.95rem}
+.donate .small{font-size:.85rem;opacity:.85}
+.split{display:grid;gap:10px}
+.split .row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font-weight:700;font-size:.92rem}
+.split .bar2{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.split .bar2 i{display:block;height:100%;border-radius:999px}
+.split .pct{text-align:right;font-variant-numeric:tabular-nums}
+.patens{display:grid;gap:10px}
+.paten{background:var(--soft);border-radius:20px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.paten p{color:var(--muted);font-size:.92rem}
+.paten b.price{font-family:var(--display);font-size:1.3rem;color:var(--coral)}
+
+/* Help */
+.help{display:grid;gap:18px}
+.help .photo{border-radius:24px;overflow:hidden}
+.help .photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.ways{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.ways li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:18px;padding:14px}
+.ways .dot{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:var(--coral-ink);font-weight:800}
+.ways p{color:var(--muted);font-size:.95rem}
+.events{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.events li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.date{background:var(--sun);color:var(--sun-ink);border-radius:16px;text-align:center;padding:8px 4px;font-family:var(--display);font-weight:800;line-height:1}
+.date b{display:block;font-size:1.6rem}
+.date span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.events p{color:var(--muted);font-size:.92rem}
+.visit{display:grid;gap:12px}
+.vcard{background:var(--soft);border-radius:20px;padding:16px}
+footer.site{border-top:1px solid var(--line);padding-block:22px;color:var(--muted);font-size:.86rem}
+footer.site .in{display:flex;flex-direction:column;gap:10px}
+footer.site nav{display:flex;flex-wrap:wrap;gap:14px;font-weight:800}
+footer.site nav a{text-decoration:none;color:var(--ink)}
+
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px var(--gutr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gut);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+
+@media (min-width:820px){
+  body{padding-bottom:0}
+  .actionbar,.menu-btn,#drawer{display:none!important}
+  .navlinks{display:flex;gap:22px;list-style:none;margin:0;padding:0;align-items:center;font-weight:800}
+  .navlinks a{text-decoration:none;color:var(--muted)} .navlinks a:hover,.navlinks a[aria-current="page"]{color:var(--ink)}
+  .navlinks a[aria-current="page"]{box-shadow:0 3px 0 var(--sun)}
+  .navlinks .btn{color:var(--coral-ink);min-height:42px}
+  h2{font-size:3rem}
+  section{padding-block:80px}
+  .frame .copy{padding:44px;max-width:760px}
+  .frame .actions .btn{flex:0 0 auto}
+  .sticker{width:140px;height:140px;font-size:1rem;top:28px;right:28px}
+  .sticker b{font-size:2.8rem}
+  .stats{gap:14px} .stats b{font-size:2.4rem} .stats span{font-size:.9rem}
+  .head{flex-direction:row;justify-content:space-between;align-items:end}
+  .rail{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible;max-width:1120px;margin:0 auto}
+  .petgrid{grid-template-columns:repeat(4,1fr);gap:16px}
+  .profile{grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+  .donate{grid-template-columns:1fr 1fr;padding:44px;gap:28px 44px;align-items:center}
+  .patens{grid-template-columns:repeat(3,1fr)}
+  .help{grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+  .two{display:grid;grid-template-columns:1.2fr .8fr;gap:44px}
+  footer.site .in{flex-direction:row;justify-content:space-between;align-items:center}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="in bar">
+    <a class="logo" href="#start"><span class="paw"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="9" rx="2.2" ry="2.8"/><path d="M12 11c-3.5 0-6.5 4-6.5 6.5 0 2 1.6 2.8 3.2 2.3 1.2-.4 2.2-.8 3.3-.8s2.1.4 3.3.8c1.6.5 3.2-.3 3.2-2.3C18.5 15 15.5 11 12 11z"/></svg></span>Tierhof Sonnenwiese</a>
+    <ul class="navlinks">
+      <li><a href="#tiere" data-nav="tiere">Unsere Tiere</a></li><li><a href="#mithelfen" data-nav="mithelfen">Mithelfen</a></li><li><a href="#besuch" data-nav="besuch">Besuch</a></li>
+      <li><a class="btn coral" href="#spenden" data-nav="spenden">Spenden</a></li>
+    </ul>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-label="Menü öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  </div>
+  <nav id="drawer" hidden aria-label="Menü"><div class="in"><a href="#start" data-nav="start">Start <span aria-hidden="true">→</span></a><a href="#tiere" data-nav="tiere">Unsere Tiere <span aria-hidden="true">→</span></a><a href="#spenden" data-nav="spenden">Spenden <span aria-hidden="true">→</span></a><a href="#mithelfen" data-nav="mithelfen">Mithelfen <span aria-hidden="true">→</span></a><a href="#besuch" data-nav="besuch">Besuch &amp; Termine <span aria-hidden="true">→</span></a></div></nav>
+</header>
+
+<!-- START -->
+<main data-view="start" class="on">
+  <div class="hero in">
+    <div class="frame">
+      <img src="img/dogs-hero.jpg" alt="Zwei fröhliche Hunde laufen auf einem Feldweg im Abendlicht" fetchpriority="high">
+      <a class="sticker" href="#tiere"><div><b>34</b>Tiere suchen gerade ein Zuhause</div></a>
+      <div class="copy">
+        <p class="eyebrow" style="color:var(--sun)">Tierschutzverein im Mühlviertel</p>
+        <h1>Jedes Tier verdient ein <em>Zuhause.</em></h1>
+        <p class="lead">Wir nehmen Hunde, Katzen und Kleintiere in Not auf, pflegen sie gesund und vermitteln sie an Menschen, die bleiben.</p>
+        <div class="actions"><a class="btn sun" href="#tiere">Tiere kennenlernen</a><a class="btn coral" href="#spenden">Jetzt spenden</a></div>
+      </div>
+    </div>
+    <div class="stats" aria-label="Unser Jahr 2025"><div><b>212</b><span>Tiere vermittelt</span></div><div><b>41</b><span>Ehrenamtliche</span></div><div><b>100 %</b><span>Spenden für die Tiere</span></div></div>
+  </div>
+  <section>
+    <div class="in head"><div><p class="eyebrow">Zuhause gesucht</p><h2>Wer passt zu dir?</h2></div><a class="more" href="#tiere">Alle Tiere ansehen →</a></div>
+    <div class="rail" id="homePets"></div>
+  </section>
+  <section style="padding-top:0">
+    <div class="in"><div class="donate">
+      <div><p class="eyebrow">Spenden</p><h2>Jeder Euro wird Futter, Wärme oder Medizin.</h2></div>
+      <div style="display:grid;gap:12px"><p>Schon € 15 füttern einen Hund eine Woche lang.</p><a class="btn sun" href="#spenden">Zur Spende</a></div>
+    </div></div>
+  </section>
+  <section style="background:var(--soft)">
+    <div class="in two">
+      <div><div class="head"><div><p class="eyebrow">Termine</p><h2>Nächster Termin</h2></div></div>
+        <ul class="events"><li><div class="date"><b>9</b><span>Jän</span></div><div><h3>Tag der offenen Tür</h3><p>10 – 16 Uhr · Führungen, Kinderprogramm, Punsch</p></div></li></ul>
+        <a class="more" href="#besuch" style="margin-top:8px">Alle Termine →</a></div>
+      <div><div class="head"><div><p class="eyebrow">Mithelfen</p><h2>Zeit schenken zählt.</h2></div></div><p style="color:var(--muted)">Gassigehen am Wochenende, Pflegestelle werden oder Decken vorbeibringen.</p><a class="btn teal" href="#mithelfen" style="margin-top:16px">So kannst du helfen</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- TIERE -->
+<main data-view="tiere">
+  <div class="in" style="padding-top:22px">
+    <div class="head"><div><p class="eyebrow">Zuhause gesucht</p><h2>Unsere Tiere</h2></div><p>Alle Tiere sind geimpft, gechippt und tierärztlich untersucht. Tippe auf ein Tier für sein Profil.</p></div>
+    <div class="filters" role="group" aria-label="Tiere filtern"><button aria-pressed="true" data-f="alle">Alle</button><button aria-pressed="false" data-f="hund">Hunde</button><button aria-pressed="false" data-f="katze">Katzen</button><button aria-pressed="false" data-f="kinder">Für Familien</button></div>
+    <div class="petgrid" id="allPets"></div>
+  </div>
+  <section><div class="in"><div class="vcard" style="display:grid;gap:12px"><h3>Noch nicht das Richtige dabei?</h3><p style="color:var(--muted)">Jede Woche kommen neue Tiere zu uns. Ruf uns an, wir sagen dir, wer gerade passen könnte.</p><a class="btn teal" href="#besuch">Kontakt &amp; Besuch</a></div></div></section>
+</main>
+
+<!-- PROFILE (filled by script) -->
+<main data-view="tier" id="petView"></main>
+
+<!-- SPENDEN -->
+<main data-view="spenden">
+  <div class="hero in"><div class="frame short"><img src="img/dog-3.jpg" alt="Großer Hund schaut freundlich" loading="lazy"><div class="copy"><p class="eyebrow" style="color:var(--sun)">Spenden</p><h1>Helfen, das <em>ankommt.</em></h1></div></div></div>
+  <section style="padding-top:20px">
+    <div class="in"><div class="donate">
+      <div><p class="eyebrow">Dein Beitrag</p><h2>Wähle einen Betrag</h2><p class="small" style="margin-top:10px">Spenden an uns sind steuerlich absetzbar. Du bekommst automatisch eine Bestätigung.</p></div>
+      <div style="display:grid;gap:12px">
+        <div class="seg" role="group" aria-label="Spendenart"><button aria-pressed="true" data-m="0">Einmalig</button><button aria-pressed="false" data-m="1">Monatlich</button></div>
+        <div class="amounts" role="group" aria-label="Betrag"><button aria-pressed="false" data-a="15">€ 15</button><button aria-pressed="true" data-a="35">€ 35</button><button aria-pressed="false" data-a="75">€ 75</button></div>
+        <div class="effect" aria-live="polite"><span class="ico" id="ico">€</span><p id="effect"></p></div>
+        <button class="btn sun" id="donateBtn" type="button">Weiter zur Spende</button>
+        <p id="donateMsg" hidden style="font-weight:800">Demo: Hier würde jetzt die sichere Zahlung starten.</p>
+      </div>
+    </div></div>
+  </section>
+  <section style="padding-top:0">
+    <div class="in two">
+      <div><div class="head"><div><p class="eyebrow">Transparenz</p><h2>Wohin dein Geld geht</h2></div></div>
+        <div class="split" aria-label="Verwendung der Spenden 2025">
+          <div class="row"><span>Tierarzt</span><span class="bar2"><i style="width:38%;background:var(--coral)"></i></span><span class="pct">38 %</span></div>
+          <div class="row"><span>Futter</span><span class="bar2"><i style="width:31%;background:var(--sun)"></i></span><span class="pct">31 %</span></div>
+          <div class="row"><span>Unterkunft</span><span class="bar2"><i style="width:22%;background:var(--teal)"></i></span><span class="pct">22 %</span></div>
+          <div class="row"><span>Verwaltung</span><span class="bar2"><i style="width:9%;background:var(--muted)"></i></span><span class="pct">9 %</span></div>
+        </div></div>
+      <div><div class="head"><div><p class="eyebrow">Patenschaft</p><h2>Ein Tier begleiten</h2></div></div>
+        <div class="patens">
+          <div class="paten"><div><h3>Futterpate</h3><p>Futter für ein Tier</p></div><b class="price">€ 10<small style="font-size:.7rem">/Mon.</small></b></div>
+          <div class="paten"><div><h3>Gesundheitspate</h3><p>Impfungen und Kontrollen</p></div><b class="price">€ 25<small style="font-size:.7rem">/Mon.</small></b></div>
+          <div class="paten"><div><h3>Seniorenpate</h3><p>Für alte Tiere, die bleiben</p></div><b class="price">€ 40<small style="font-size:.7rem">/Mon.</small></b></div>
+        </div></div>
+    </div>
+  </section>
+</main>
+
+<!-- MITHELFEN -->
+<main data-view="mithelfen">
+  <section style="padding-top:22px">
+    <div class="in help">
+      <div class="photo"><img src="img/volunteers.jpg" alt="Zwei Ehrenamtliche gehen mit einem Hund spazieren" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Mithelfen</p>
+        <h2>Zeit schenken zählt genauso.</h2>
+        <ul class="ways" style="margin-top:18px">
+          <li><span class="dot">1</span><div><h3>Gassigehen</h3><p>Samstag und Sonntag ab 10 Uhr. Nach einer kurzen Einschulung geht's los.</p></div></li>
+          <li><span class="dot">2</span><div><h3>Pflegestelle werden</h3><p>Ein Tier ein paar Wochen bei dir zuhause aufpäppeln. Futter und Tierarzt zahlen wir.</p></div></li>
+          <li><span class="dot">3</span><div><h3>Sachspenden</h3><p>Decken, Handtücher und Katzenstreu nehmen wir zu den Besuchszeiten gerne an.</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="in">
+      <form class="card" id="vf" novalidate>
+        <h3>Als Ehrenamtliche:r melden</h3>
+        <label>Name<input id="vname" autocomplete="name"></label>
+        <label>Wobei möchtest du helfen?<select id="vwhat"><option>Gassigehen</option><option>Pflegestelle</option><option>Veranstaltungen</option><option>Handwerk am Hof</option></select></label>
+        <label>Wann hast du Zeit?<select id="vwhen"><option>Wochenende</option><option>Unter der Woche</option><option>Flexibel</option></select></label>
+        <button class="btn coral" type="submit">Anmelden</button>
+        <p class="ok" id="vok" hidden>Danke! Demo: Die Anmeldung wurde nicht verschickt.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- BESUCH -->
+<main data-view="besuch">
+  <section style="padding-top:22px">
+    <div class="in two">
+      <div>
+        <div class="head"><div><p class="eyebrow">Termine</p><h2>Komm vorbei</h2></div></div>
+        <ul class="events">
+          <li><div class="date"><b>9</b><span>Jän</span></div><div><h3>Tag der offenen Tür</h3><p>10 – 16 Uhr · Führungen, Kinderprogramm, Punsch</p></div></li>
+          <li><div class="date"><b>24</b><span>Jän</span></div><div><h3>Gassigeh-Einschulung</h3><p>14 Uhr · für neue Ehrenamtliche, Anmeldung nötig</p></div></li>
+          <li><div class="date"><b>14</b><span>Feb</span></div><div><h3>Flohmarkt für die Tiere</h3><p>9 – 13 Uhr · im Pfarrsaal Pregarten</p></div></li>
+          <li><div class="date"><b>7</b><span>Mär</span></div><div><h3>Katzen-Kennenlerntag</h3><p>13 – 17 Uhr · alle Katzen im Haus treffen</p></div></li>
+        </ul>
+      </div>
+      <div class="visit">
+        <div class="head" style="margin-bottom:6px"><div><p class="eyebrow">Besuch</p><h2>So findest du uns</h2></div></div>
+        <div class="vcard"><b>Tierhof Sonnenwiese</b><p>Wiesenweg 12, 4230 Pregarten</p></div>
+        <div class="vcard"><b>Besuchszeiten</b><p>Mi – Fr 14 – 17 Uhr<br>Sa 10 – 15 Uhr</p></div>
+        <div class="vcard"><b>Telefon</b><p style="font-variant-numeric:tabular-nums">+43 664 765 43 21</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site"><div class="in"><nav aria-label="Fußzeile"><a href="#start">Start</a><a href="#tiere">Tiere</a><a href="#spenden">Spenden</a><a href="#mithelfen">Mithelfen</a><a href="#besuch">Besuch</a></nav><span>© 2026 Tierhof Sonnenwiese · Impressum · Datenschutz · Beispielseite: fiktiver Verein · Fotos: Unsplash</span></div></footer>
+
+<nav class="actionbar" aria-label="Schnellzugriff"><a class="btn line" href="#tiere">Adoptieren</a><a class="btn coral" href="#spenden">Spenden</a></nav>
+
+<script>
+(function(){
+  var PETS=[
+    {id:'bruno',k:'hund',kids:1,name:'Bruno',img:'img/dog-1.jpg',age:'4 Jahre',sex:'Rüde',size:'Mittel, 18 kg',since:'Oktober 2025',tags:['verschmust','kinderlieb','mag Katzen'],story:'Bruno wurde an einer Autobahnraststätte gefunden. Er hat schnell Vertrauen gefasst und liebt lange Spaziergänge und noch längere Streicheleinheiten.',needs:'Ein Zuhause mit Garten oder viel Auslauf. Er kann ein paar Stunden allein bleiben.',ok:[['Kinder',1],['Katzen',1],['Andere Hunde',1],['Wohnung',0]]},
+    {id:'mango',k:'katze',kids:1,name:'Mango',img:'img/cat-1.jpg',age:'2 Jahre',sex:'Kater',size:'4,5 kg',since:'November 2025',tags:['neugierig','Freigänger'],story:'Mango ist auf einem Bauernhof aufgewachsen und will die Welt entdecken. Abends kommt er gern zum Kuscheln aufs Sofa.',needs:'Freigang in ruhiger Gegend, weg von großen Straßen.',ok:[['Kinder',1],['Katzen',1],['Hunde',0],['Wohnung',0]]},
+    {id:'lilly',k:'hund',kids:1,name:'Lilly',img:'img/dog-2.jpg',age:'5 Monate',sex:'Hündin',size:'Klein, 6 kg',since:'Dezember 2025',tags:['verspielt','lernt gern'],story:'Lilly ist ein Welpe aus einem beschlagnahmten Transport. Sie ist neugierig, frech und lernt jeden Tag etwas Neues.',needs:'Menschen mit Zeit für Welpenschule und Erziehung.',ok:[['Kinder',1],['Katzen',1],['Andere Hunde',1],['Wohnung',1]]},
+    {id:'frieda',k:'katze',kids:0,name:'Frieda',img:'img/cat-2.jpg',age:'7 Jahre',sex:'Katze',size:'3,8 kg',since:'August 2025',tags:['ruhig','Wohnungskatze'],story:'Frieda kam zu uns, als ihre Besitzerin ins Pflegeheim musste. Sie ist eine feine Dame, die Ruhe und einen Fensterplatz schätzt.',needs:'Ein ruhiger Haushalt ohne kleine Kinder, gern bei älteren Menschen.',ok:[['Kinder',0],['Katzen',0],['Hunde',0],['Wohnung',1]]},
+    {id:'balu',k:'hund',kids:0,name:'Balu',img:'img/dog-3.jpg',age:'6 Jahre',sex:'Rüde',size:'Groß, 38 kg',since:'Juni 2025',tags:['groß & sanft','braucht Garten'],story:'Balu sieht beeindruckend aus, ist aber ein großer Teddybär. Er war vorher Hofhund und kennt Kühe und Hühner.',needs:'Ein Haus mit eingezäuntem Garten und Hundeerfahrung.',ok:[['Kinder',1],['Katzen',0],['Andere Hunde',1],['Wohnung',0]]}
+  ];
+  function card(p){return '<a class="pet" href="#tier-'+p.id+'" data-k="'+p.k+'" data-kids="'+p.kids+'"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><div class="txt"><div class="row"><h3>'+p.name+'</h3><span class="age">'+p.age+' · '+p.sex+'</span></div><div class="tags">'+p.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div></div></a>';}
+  document.getElementById('homePets').innerHTML=PETS.slice(0,4).map(card).join('');
+  document.getElementById('allPets').innerHTML=PETS.map(card).join('');
+  var fb=document.querySelectorAll('.filters button');
+  fb.forEach(function(btn){btn.addEventListener('click',function(){fb.forEach(function(x){x.setAttribute('aria-pressed',String(x===btn));});var f=btn.dataset.f;document.querySelectorAll('#allPets .pet').forEach(function(p){p.hidden=!(f==='alle'||p.dataset.k===f||(f==='kinder'&&p.dataset.kids==='1'));});});});
+  function renderPet(id){
+    var i=PETS.findIndex(function(p){return p.id===id;});if(i<0)return false;var p=PETS[i],pr=PETS[(i+PETS.length-1)%PETS.length],nx=PETS[(i+1)%PETS.length];
+    document.getElementById('petView').innerHTML='<div class="in crumbs"><a href="#tiere">← Alle Tiere</a></div><div class="in profile">'+
+      '<div class="ph"><img src="'+p.img+'" alt="'+p.name+'"><span class="status">Sucht ein Zuhause</span></div>'+
+      '<div style="display:grid;gap:18px"><div><p class="eyebrow">Bei uns seit '+p.since+'</p><h2 style="margin-top:4px">'+p.name+'</h2><div class="tags" style="margin-top:10px">'+p.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div></div>'+
+      '<dl class="facts"><div><dt>Alter</dt><dd>'+p.age+'</dd></div><div><dt>Geschlecht</dt><dd>'+p.sex+'</dd></div><div><dt>Größe</dt><dd>'+p.size+'</dd></div><div><dt>Gesundheit</dt><dd>geimpft, gechippt</dd></div></dl>'+
+      '<p>'+p.story+'</p><div><h3 style="margin-bottom:8px">Verträgt sich mit</h3><ul class="checks">'+p.ok.map(function(o){return '<li><i class="'+(o[1]?'y':'n')+'">'+(o[1]?'✓':'–')+'</i>'+o[0]+'</li>';}).join('')+'</ul></div>'+
+      '<div class="vcard"><b>Was '+p.name+' braucht</b><p style="color:var(--muted);margin-top:4px">'+p.needs+'</p></div>'+
+      '<form class="card" id="meet" novalidate><h3>'+p.name+' kennenlernen</h3><label>Dein Name<input id="mname" autocomplete="name"></label><label>Wunschtag<select id="mday"><option>Mittwoch</option><option>Donnerstag</option><option>Freitag</option><option>Samstag</option></select></label><button class="btn coral" type="submit">Termin anfragen</button><p class="ok" id="mok" hidden>Danke! Demo: Die Anfrage wurde nicht verschickt.</p></form>'+
+      '<nav class="pager" aria-label="Weitere Tiere"><a href="#tier-'+pr.id+'"><span>← Vorheriges</span><b>'+pr.name+'</b></a><a href="#tier-'+nx.id+'"><span>Nächstes →</span><b>'+nx.name+'</b></a></nav></div></div>';
+    document.getElementById('meet').addEventListener('submit',function(e){e.preventDefault();document.getElementById('mok').hidden=false;});
+    return true;
+  }
+  var views=[].slice.call(document.querySelectorAll('[data-view]'));
+  var b=document.getElementById('menuBtn'),d=document.getElementById('drawer');
+  function route(){
+    var h=(location.hash||'#start').slice(1),key=h;
+    if(h.indexOf('tier-')===0){key=renderPet(h.slice(5))?'tier':'tiere';}
+    if(!views.some(function(v){return v.dataset.view===key;}))key='start';
+    views.forEach(function(v){v.classList.toggle('on',v.dataset.view===key);});
+    var nk=key==='tier'?'tiere':key;
+    document.querySelectorAll('[data-nav]').forEach(function(a){if(a.dataset.nav===nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    d.hidden=true;b.setAttribute('aria-expanded','false');window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',route);
+  b.addEventListener('click',function(){var o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Menü schließen':'Menü öffnen');});
+  // donation
+  var monthly=false,amt=35,fx={15:'Futter für einen Hund für eine Woche.',35:'Impfung und Chip für ein neues Tier.',75:'Eine Tierarzt-Behandlung nach einem Unfall.'};
+  function render(){document.getElementById('ico').textContent='€'+amt;document.getElementById('effect').innerHTML=(monthly?'<b>Jeden Monat:</b> ':'<b>Einmalig:</b> ')+fx[amt];document.getElementById('donateBtn').textContent=(monthly?'€ '+amt+' monatlich spenden':'€ '+amt+' spenden');}
+  document.querySelectorAll('.seg button').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===btn));});monthly=btn.dataset.m==='1';render();});});
+  document.querySelectorAll('.amounts button').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('.amounts button').forEach(function(x){x.setAttribute('aria-pressed',String(x===btn));});amt=+btn.dataset.a;render();});});
+  document.getElementById('donateBtn').addEventListener('click',function(){document.getElementById('donateMsg').hidden=false;});
+  document.getElementById('vf').addEventListener('submit',function(e){e.preventDefault();document.getElementById('vok').hidden=false;});
+  render();route();
+})();
+</script>
+
+</body>
+</html>
